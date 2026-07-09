@@ -1,0 +1,531 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<title>Character Foundation Builder</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,500;0,600;1,400&family=Inter:wght@400;500;600&display=swap" rel="stylesheet">
+<style>
+  :root{
+    --bg:#100c14;
+    --panel:#1a1420;
+    --panel-2:#221a29;
+    --ink:#eee6f2;
+    --ink-dim:#9a8ba8;
+    --hairline:#33283b;
+    --accent:#a97fd6;
+  }
+  *{box-sizing:border-box;}
+  body{
+    margin:0;
+    min-height:100vh;
+    display:flex;
+    justify-content:center;
+    align-items:flex-start;
+    padding:48px 16px;
+    background:
+      radial-gradient(ellipse at 50% -10%, rgba(169,127,214,0.10), transparent 55%),
+      var(--bg);
+    color:var(--ink);
+    font-family:'Inter',sans-serif;
+  }
+  .frame{ width:100%; max-width:640px; }
+  .eyebrow{
+    font-size:11px; letter-spacing:0.18em; text-transform:uppercase;
+    color:var(--accent); margin-bottom:6px;
+  }
+  h1{
+    font-family:'Cormorant Garamond',serif;
+    font-weight:600; font-size:2rem; margin:0 0 20px;
+  }
+  .progress-wrap{
+    margin-bottom:24px;
+  }
+  .progress-label{
+    font-size:11.5px; color:var(--ink-dim); margin-bottom:8px;
+    display:flex; justify-content:space-between;
+  }
+  .progress-bar{
+    height:4px; background:var(--hairline); border-radius:2px; overflow:hidden;
+  }
+  .progress-fill{
+    height:100%; background:var(--accent); transition:width 0.25s ease;
+  }
+
+  .card{
+    background:var(--panel);
+    border:1px solid var(--hairline);
+    border-radius:3px;
+    padding:32px;
+  }
+  .section-label{
+    font-size:11px; letter-spacing:0.12em; text-transform:uppercase;
+    color:var(--accent); margin-bottom:10px;
+  }
+  .q-label{
+    font-size:11px; letter-spacing:0.1em; text-transform:uppercase;
+    color:var(--ink-dim); margin-bottom:10px;
+  }
+  .q-text{
+    font-family:'Cormorant Garamond',serif;
+    font-size:1.5rem; line-height:1.4; margin:0 0 6px;
+  }
+  .q-sub{
+    list-style:none; margin:14px 0 20px; padding:0;
+  }
+  .q-sub li{
+    font-size:13.5px; color:var(--ink-dim); margin-bottom:6px;
+    padding-left:14px; position:relative;
+  }
+  .q-sub li::before{
+    content:'—'; position:absolute; left:0; color:var(--accent);
+  }
+  textarea{
+    width:100%; min-height:130px;
+    background:var(--panel-2);
+    border:1px solid var(--hairline);
+    border-radius:2px;
+    color:var(--ink);
+    font-family:'Inter',sans-serif;
+    font-size:14.5px;
+    padding:14px 16px;
+    resize:vertical;
+    line-height:1.5;
+  }
+  textarea:focus{ outline:none; border-color:var(--accent); }
+  input[type="text"]{
+    width:100%;
+    background:var(--panel-2);
+    border:1px solid var(--hairline);
+    border-radius:2px;
+    color:var(--ink);
+    font-family:'Inter',sans-serif;
+    font-size:14.5px;
+    padding:13px 16px;
+  }
+  input[type="text"]:focus{ outline:none; border-color:var(--accent); }
+
+  .checklist{
+    display:flex; flex-direction:column; gap:10px; margin-bottom:16px;
+  }
+  .checklist label{
+    display:flex; align-items:center; gap:10px;
+    font-size:14px; cursor:pointer;
+    background:var(--panel-2);
+    border:1px solid var(--hairline);
+    border-radius:2px;
+    padding:11px 14px;
+  }
+  .checklist input[type="checkbox"]{ accent-color:var(--accent); width:16px; height:16px; }
+  .other-row{ display:flex; gap:8px; align-items:center; margin-top:2px; }
+  .why-label{
+    font-size:12px; color:var(--ink-dim); margin:16px 0 8px;
+  }
+
+  .nav{
+    display:flex; justify-content:space-between; align-items:center;
+    margin-top:24px;
+  }
+  .nav-left, .nav-right{ display:flex; gap:10px; }
+  button{
+    font-family:'Inter',sans-serif;
+    font-weight:600;
+    font-size:13px;
+    padding:11px 20px;
+    border-radius:2px;
+    cursor:pointer;
+    border:1px solid var(--hairline);
+    background:var(--panel-2);
+    color:var(--ink);
+    transition:border-color 0.2s ease, background 0.2s ease;
+  }
+  button:hover:not(:disabled){ border-color:var(--accent); }
+  button:disabled{ opacity:0.35; cursor:default; }
+  button.primary{
+    background:var(--accent);
+    color:#170f1e;
+    border:none;
+  }
+  .hint{ font-size:12px; color:var(--ink-dim); margin-top:14px; }
+  .done-screen{ text-align:center; padding:40px 0; }
+  .done-screen h2{
+    font-family:'Cormorant Garamond',serif;
+    font-size:1.7rem; margin-bottom:12px;
+  }
+  .done-screen p{ color:var(--ink-dim); font-size:14px; margin-bottom:28px; }
+  .hidden{ display:none; }
+</style>
+</head>
+<body>
+<div class="frame">
+  <div class="eyebrow">Character Foundation Builder</div>
+  <h1 id="title">Build Your Character</h1>
+
+  <div class="progress-wrap">
+    <div class="progress-label"><span id="progressText"></span><span id="progressPct"></span></div>
+    <div class="progress-bar"><div class="progress-fill" id="progressFill"></div></div>
+  </div>
+
+  <div class="card" id="card">
+    <div class="section-label" id="sectionLabel"></div>
+    <div class="q-label" id="qCount"></div>
+    <p class="q-text" id="qText"></p>
+    <ul class="q-sub" id="qSub"></ul>
+    <div id="answerArea"></div>
+
+    <div class="nav">
+      <div class="nav-left">
+        <button id="backBtn">← Back</button>
+      </div>
+      <div class="nav-right">
+        <button id="nextBtn" class="primary">Next →</button>
+        <button id="finishBtn" class="primary hidden">Finish &amp; Save</button>
+      </div>
+    </div>
+    <div class="hint">Answer in character — write as your character would describe it, not as yourself.</div>
+  </div>
+
+  <div class="card hidden" id="doneCard">
+    <div class="done-screen">
+      <h2>Profile saved</h2>
+      <p>Your character profile has been downloaded as a .txt file. You can hand this file to Claude (or read it yourself) to bring this character into a future scenario.</p>
+      <button class="primary" id="restartBtn">Start Over</button>
+    </div>
+  </div>
+</div>
+
+<script>
+/*
+  QUESTION SET
+  ------------
+  Built directly from the "Character Foundation Template" text file.
+  Each object is one screen. "sub" renders as supporting bullet points.
+  "type" is "short" (single line), "long" (textarea), or
+  "unknown_protocol" (the one checklist+why question in the template).
+*/
+const questions = [
+  // ---------------- Identity ----------------
+  { section: "Identity", id: "name", text: "What is your character's name?", type: "short" },
+  { section: "Identity", id: "summary", text: "One-sentence summary — who are they at a glance?", type: "short" },
+
+  // ---------------- Core Values ----------------
+  { section: "Core Values", id: "value1", text: "Core Value #1",
+    sub: ["Name the value.", "Why does it matter to them?", "When, if ever, would they compromise it?"], type: "long" },
+  { section: "Core Values", id: "value2", text: "Core Value #2",
+    sub: ["Name the value.", "Why does it matter to them?", "When, if ever, would they compromise it?"], type: "long" },
+  { section: "Core Values", id: "value3", text: "Core Value #3",
+    sub: ["Name the value.", "Why does it matter to them?", "When, if ever, would they compromise it?"], type: "long" },
+
+  // ---------------- Defining Moment ----------------
+  { section: "Defining Moment", id: "defining_moment", text: "What is your character's Defining Moment?",
+    sub: ["Describe the pivotal event.", "What decision did they make?", "What lesson did they take away?", "What belief about the world was formed?"], type: "long" },
+
+  // ---------------- Core Motivation ----------------
+  { section: "Core Motivation", id: "core_motivation", text: "Core Motivation",
+    sub: ["If nothing stood in their way, what would they dedicate their life to?", "What currently prevents this?", "How do they work through those obstacles?"], type: "long" },
+
+  // ---------------- Greatest Fear ----------------
+  { section: "Greatest Fear", id: "greatest_fear", text: "Greatest Fear",
+    sub: ["What is their deepest fear?", "How does this fear shape everyday decisions?"], type: "long" },
+
+  // ---------------- Decision Engine ----------------
+  { section: "Decision Engine", id: "decision_hierarchy", text: "Decision Hierarchy",
+    sub: ["Rank their core values in order of importance.", "When two values conflict, which one wins, and why?"], type: "long" },
+
+  // ---------------- Competency Profile ----------------
+  { section: "Competency Profile", id: "comp_emotional", text: "Emotional competency — how do they instinctively handle emotional problems?",
+    sub: ["Give an example."], type: "long" },
+  { section: "Competency Profile", id: "comp_social", text: "Social competency — how do they naturally interact with people?",
+    sub: ["Give an example."], type: "long" },
+  { section: "Competency Profile", id: "comp_mechanical", text: "Mechanical / Technical competency — how do they solve practical or technical problems?",
+    sub: ["Give an example."], type: "long" },
+  { section: "Competency Profile", id: "comp_tactical", text: "Tactical competency — how do they approach danger, planning, or conflict?",
+    sub: ["Give an example."], type: "long" },
+  { section: "Competency Profile", id: "comp_intellectual", text: "Intellectual competency — how do they learn, reason, and solve unknown problems?",
+    sub: ["Give an example."], type: "long" },
+  { section: "Competency Profile", id: "comp_moral", text: "Moral competency — how do they determine right from wrong?",
+    sub: ["Give an example."], type: "long" },
+
+  // ---------------- Internal Psychology ----------------
+  { section: "Internal Psychology", id: "stress_response", text: "Stress Response",
+    sub: ["What changes under stress?", "What remains unchanged?"], type: "long" },
+  { section: "Internal Psychology", id: "blind_spot", text: "Blind Spot",
+    sub: ["What truth do they consistently fail to recognize?", "Why?"], type: "long" },
+  { section: "Internal Psychology", id: "internal_question", text: "What question quietly drives their life?", type: "long" },
+  { section: "Internal Psychology", id: "internal_contradictions", text: "Internal Contradictions",
+    sub: ["List 3–5 contradictions that make them feel human."], type: "long" },
+
+  // ---------------- External Behavior ----------------
+  { section: "External Behavior", id: "habits", text: "Habits — small behaviors that consistently appear.", type: "long" },
+  { section: "External Behavior", id: "speech", text: "Speech",
+    sub: ["Vocabulary", "Tone", "Humor", "Directness", "Silence", "Common phrases or verbal habits"], type: "long" },
+  { section: "External Behavior", id: "emotional_expression", text: "Emotional Expression — how do they show each of the following?",
+    sub: ["Joy", "Sadness", "Anger", "Fear", "Love", "Pride"], type: "long" },
+
+  // ---------------- Relationships ----------------
+  { section: "Relationships", id: "relationships", text: "Relationships — how do they treat each of the following?",
+    sub: ["Friends", "Rivals", "Authority", "Children", "Strangers", "Enemies"], type: "long" },
+
+  // ---------------- Adaptation Engine ----------------
+  { section: "Adaptation Engine", id: "new_environment", text: "Entering a New Environment",
+    sub: ["What do they notice first?", "What role do they naturally assume?", "What opportunities excite them?", "What dangers concern them?", "How do they define success in this environment?"], type: "long" },
+  { section: "Adaptation Engine", id: "unknown_protocol", text: "Unknown Situation Protocol — when they lack enough information, what is their default response?",
+    type: "unknown_protocol",
+    options: ["Observe", "Gather information", "Ask questions", "Act immediately", "Experiment", "Trust someone competent"] },
+
+  // ---------------- Moral Escalation ----------------
+  { section: "Moral Escalation", id: "moral_lie", text: "Under what circumstances would they lie?", type: "long" },
+  { section: "Moral Escalation", id: "moral_steal", text: "Under what circumstances would they steal?", type: "long" },
+  { section: "Moral Escalation", id: "moral_kill", text: "Under what circumstances would they kill?", type: "long" },
+  { section: "Moral Escalation", id: "moral_sacrifice_self", text: "Under what circumstances would they sacrifice themselves?", type: "long" },
+  { section: "Moral Escalation", id: "moral_sacrifice_other", text: "Under what circumstances would they sacrifice another person?", type: "long" },
+
+  // ---------------- Signature Scenes ----------------
+  { section: "Signature Scenes", id: "ordinary_day", text: "Describe a completely ordinary day in their life.", type: "long" },
+  { section: "Signature Scenes", id: "best_day", text: "What would their ideal day look like?", type: "long" },
+  { section: "Signature Scenes", id: "worst_day", text: "What would emotionally devastate them?", type: "long" },
+  { section: "Signature Scenes", id: "greatest_triumph", text: "What achievement would make them feel fulfilled?", type: "long" },
+  { section: "Signature Scenes", id: "greatest_failure", text: "What failure would haunt them forever?", type: "long" },
+
+  // ---------------- Character Consistency Rules ----------------
+  { section: "Character Consistency Rules", id: "consistency_rules", text: "Character Consistency Rules",
+    sub: ["Core values that should never change.", "Behaviors that should remain recognizable.", "Areas where growth is expected.", "Areas that should only change after major character development."], type: "long" },
+
+  // ---------------- Final Litmus Test ----------------
+  { section: "Final Litmus Test", id: "litmus_line", text: "Someone cuts in front of them in line — how do they respond?", type: "long" },
+  { section: "Final Litmus Test", id: "litmus_child_crying", text: "A child begins crying nearby — how do they respond?", type: "long" },
+  { section: "Final Litmus Test", id: "litmus_stranger_help", text: "A stranger asks for help — how do they respond?", type: "long" },
+  { section: "Final Litmus Test", id: "litmus_friend_lies", text: "A close friend lies to them — how do they respond?", type: "long" },
+  { section: "Final Litmus Test", id: "litmus_wealthy", text: "They suddenly become wealthy — how do they respond?", type: "long" },
+  { section: "Final Litmus Test", id: "litmus_beauty", text: "They discover something beautiful — how do they respond?", type: "long" },
+  { section: "Final Litmus Test", id: "litmus_insulted", text: "Someone publicly insults them — how do they respond?", type: "long" },
+  { section: "Final Litmus Test", id: "litmus_stranded", text: "They are stranded alone overnight — how do they respond?", type: "long" },
+  { section: "Final Litmus Test", id: "litmus_fear_real", text: "Their greatest fear suddenly becomes real — how do they respond?", type: "long" },
+
+  // ---------------- Closing Statement ----------------
+  { section: "Closing Statement", id: "closing_statement", text: "If someone spent one hour with this character, what would they remember most about them?", type: "long" }
+];
+
+let current = 0;
+const answers = new Array(questions.length).fill("");
+// for unknown_protocol we store a structured object separately, then flatten into answers[] as text
+const protocolState = { selected: [], why: "" };
+
+const sectionLabel = document.getElementById('sectionLabel');
+const qCount = document.getElementById('qCount');
+const qText = document.getElementById('qText');
+const qSub = document.getElementById('qSub');
+const answerArea = document.getElementById('answerArea');
+const backBtn = document.getElementById('backBtn');
+const nextBtn = document.getElementById('nextBtn');
+const finishBtn = document.getElementById('finishBtn');
+const progressText = document.getElementById('progressText');
+const progressPct = document.getElementById('progressPct');
+const progressFill = document.getElementById('progressFill');
+const card = document.getElementById('card');
+const doneCard = document.getElementById('doneCard');
+
+function updateProgress(){
+  const pct = Math.round(((current) / (questions.length - 1)) * 100);
+  progressText.textContent = `Question ${current + 1} of ${questions.length}`;
+  progressPct.textContent = `${pct}%`;
+  progressFill.style.width = `${pct}%`;
+}
+
+function renderQuestion(){
+  const q = questions[current];
+  sectionLabel.textContent = q.section;
+  qCount.textContent = `Question ${current + 1} of ${questions.length}`;
+  qText.textContent = q.text;
+
+  qSub.innerHTML = '';
+  if(q.sub && q.sub.length && q.type !== 'unknown_protocol'){
+    q.sub.forEach(line => {
+      const li = document.createElement('li');
+      li.textContent = line;
+      qSub.appendChild(li);
+    });
+  }
+
+  answerArea.innerHTML = '';
+
+  if(q.type === 'unknown_protocol'){
+    const wrap = document.createElement('div');
+    const checklist = document.createElement('div');
+    checklist.className = 'checklist';
+
+    q.options.forEach(opt => {
+      const label = document.createElement('label');
+      const cb = document.createElement('input');
+      cb.type = 'checkbox';
+      cb.value = opt;
+      cb.checked = protocolState.selected.includes(opt);
+      cb.addEventListener('change', () => {
+        if(cb.checked){
+          if(!protocolState.selected.includes(opt)) protocolState.selected.push(opt);
+        } else {
+          protocolState.selected = protocolState.selected.filter(v => v !== opt);
+        }
+        syncProtocolAnswer();
+      });
+      label.appendChild(cb);
+      label.appendChild(document.createTextNode(opt));
+      checklist.appendChild(label);
+    });
+
+    // "Other" row
+    const otherRow = document.createElement('div');
+    otherRow.className = 'other-row';
+    const otherCb = document.createElement('input');
+    otherCb.type = 'checkbox';
+    otherCb.checked = protocolState.selected.some(v => v.startsWith('Other:'));
+    const otherInput = document.createElement('input');
+    otherInput.type = 'text';
+    otherInput.placeholder = 'Other…';
+    otherInput.value = (protocolState.selected.find(v => v.startsWith('Other:')) || '').replace(/^Other:\\s*/, '');
+    otherCb.addEventListener('change', () => {
+      protocolState.selected = protocolState.selected.filter(v => !v.startsWith('Other:'));
+      if(otherCb.checked && otherInput.value.trim()){
+        protocolState.selected.push('Other: ' + otherInput.value.trim());
+      }
+      syncProtocolAnswer();
+    });
+    otherInput.addEventListener('input', () => {
+      protocolState.selected = protocolState.selected.filter(v => !v.startsWith('Other:'));
+      if(otherCb.checked && otherInput.value.trim()){
+        protocolState.selected.push('Other: ' + otherInput.value.trim());
+      }
+      syncProtocolAnswer();
+    });
+    otherRow.appendChild(otherCb);
+    otherRow.appendChild(otherInput);
+    checklist.appendChild(otherRow);
+
+    wrap.appendChild(checklist);
+
+    const whyLabel = document.createElement('div');
+    whyLabel.className = 'why-label';
+    whyLabel.textContent = 'Why?';
+    wrap.appendChild(whyLabel);
+
+    const whyField = document.createElement('textarea');
+    whyField.style.minHeight = '90px';
+    whyField.value = protocolState.why;
+    whyField.addEventListener('input', () => {
+      protocolState.why = whyField.value;
+      syncProtocolAnswer();
+    });
+    wrap.appendChild(whyField);
+
+    answerArea.appendChild(wrap);
+  } else {
+    let field;
+    if(q.type === 'short'){
+      field = document.createElement('input');
+      field.type = 'text';
+    } else {
+      field = document.createElement('textarea');
+    }
+    field.value = answers[current];
+    field.addEventListener('input', () => { answers[current] = field.value; });
+    answerArea.appendChild(field);
+    field.focus();
+  }
+
+  backBtn.disabled = (current === 0);
+  const isLast = current === questions.length - 1;
+  nextBtn.classList.toggle('hidden', isLast);
+  finishBtn.classList.toggle('hidden', !isLast);
+
+  updateProgress();
+}
+
+function syncProtocolAnswer(){
+  const idx = questions.findIndex(q => q.type === 'unknown_protocol');
+  const selectedText = protocolState.selected.length ? protocolState.selected.join(', ') : '(none selected)';
+  answers[idx] = `Selected: ${selectedText}\nWhy: ${protocolState.why || '(no answer given)'}`;
+}
+
+backBtn.addEventListener('click', () => {
+  if(current > 0){ current--; renderQuestion(); }
+});
+nextBtn.addEventListener('click', () => {
+  if(current < questions.length - 1){ current++; renderQuestion(); }
+});
+document.getElementById('restartBtn').addEventListener('click', () => {
+  current = 0;
+  answers.fill("");
+  protocolState.selected = [];
+  protocolState.why = "";
+  doneCard.classList.add('hidden');
+  card.classList.remove('hidden');
+  renderQuestion();
+});
+
+finishBtn.addEventListener('click', () => {
+  const profileText = buildProfileText();
+  const nameAnswer = answers[0] || 'character';
+  downloadTextFile(profileText, sanitizeFilename(nameAnswer) + '_profile.txt');
+  card.classList.add('hidden');
+  doneCard.classList.remove('hidden');
+});
+
+function sanitizeFilename(name){
+  return name.trim().toLowerCase().replace(/[^a-z0-9]+/g, '_').replace(/^_+|_+$/g, '') || 'character';
+}
+
+function buildProfileText(){
+  const timestamp = new Date().toISOString();
+  let out = '';
+  out += '================================================================\n';
+  out += 'CHARACTER PROFILE — for human reading and for use as an LLM prompt\n';
+  out += '================================================================\n\n';
+  out += 'NOTE TO CLAUDE (or any LLM reading this file):\n';
+  out += 'This document is a first-person, in-character account collected from\n';
+  out += 'a player describing their own video-game character, using the\n';
+  out += '"Character Foundation Template." Read the Q&A pairs below as ground\n';
+  out += 'truth about who this character is: their values, psychology, speech,\n';
+  out += 'relationships, and formative experiences. Use them to (1) write\n';
+  out += "dialogue in this character's authentic voice, and (2) predict how\n";
+  out += 'this character would plausibly act in new scenarios with similar\n';
+  out += 'stakes or themes to what is described here, even if the specific\n';
+  out += 'situation is new. Where an answer is thin or missing, infer\n';
+  out += "conservatively from the character's stated values rather than\n";
+  out += 'inventing contradictory traits.\n\n';
+  out += `Generated: ${timestamp}\n`;
+  out += '----------------------------------------------------------------\n\n';
+
+  let lastSection = null;
+  questions.forEach((q, i) => {
+    if(q.section !== lastSection){
+      out += `\n[[ ${q.section.toUpperCase()} ]]\n\n`;
+      lastSection = q.section;
+    }
+    out += `Q: ${q.text}\n`;
+    if(q.sub && q.sub.length && q.type !== 'unknown_protocol'){
+      q.sub.forEach(s => { out += `   - ${s}\n`; });
+    }
+    out += `A: ${answers[i] || '(no answer given)'}\n\n`;
+  });
+
+  out += '----------------------------------------------------------------\n';
+  out += 'END OF PROFILE\n';
+  return out;
+}
+
+function downloadTextFile(text, filename){
+  const blob = new Blob([text], { type: 'text/plain' });
+  const url = URL.createObjectURL(blob);
+  const a = document.createElement('a');
+  a.href = url;
+  a.download = filename;
+  document.body.appendChild(a);
+  a.click();
+  document.body.removeChild(a);
+  URL.revokeObjectURL(url);
+}
+
+renderQuestion();
+</script>
+</body>
+</html>

@@ -1,0 +1,141 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Wilonah — Vertical Slice</title>
+<link rel="stylesheet" href="style.css">
+<!-- Three.js is the only external dependency (CDN, classic build so it works from file://) -->
+<script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
+</head>
+<body>
+<div id="app">
+
+  <!-- ================= TITLE SCREEN ================= -->
+  <div id="title-screen" class="screen hidden">
+    <div class="title-bg"></div>
+    <canvas id="snow-canvas"></canvas>
+    <div id="title-word-wrap">
+      <div id="title-word-clip"><span id="title-word">Wilonah</span></div>
+      <div id="pen-dot"></div>
+    </div>
+    <div id="title-hint">click anywhere</div>
+  </div>
+
+  <!-- ================= DIALOGUE SCREEN ================= -->
+  <div id="dialogue-screen" class="screen hidden">
+    <div id="dlg-bg"></div>
+    <div id="dlg-sprites"></div>
+    <div id="dlg-action"></div>
+    <div id="dlg-box">
+      <div id="dlg-name"></div>
+      <div id="dlg-text"></div>
+      <div id="dlg-adv">&#9660;</div>
+    </div>
+  </div>
+
+  <!-- ================= 3D WORLD SCREEN ================= -->
+  <div id="world-screen" class="screen hidden">
+    <canvas id="world-canvas"></canvas>
+    <div id="crosshair" class="hidden"></div>
+
+    <!-- side commentary during combat -->
+    <div id="side-left" class="side-comments"></div>
+    <div id="side-right" class="side-comments"></div>
+
+    <!-- DarkWilo momentary flash -->
+    <img id="darkwilo-flash" src="assets/portraits/darkwilo_cut.png" alt="">
+
+    <div id="objective"></div>
+    <div id="world-msg"></div>
+    <div id="hit-vignette"></div>
+    <div id="lock-hint">Click to take control &mdash; WASD move &middot; Shift run &middot; Mouse aim &middot; Left-click shoot &middot; Esc menu</div>
+
+    <!-- HUD bottom-left: name / hearts / portrait -->
+    <div id="hud-left">
+      <div id="hud-name">Wilonah</div>
+      <div id="hud-hearts"></div>
+      <img id="hud-portrait" src="assets/portraits/wona_smug.png" alt="Wilonah">
+    </div>
+
+    <!-- HUD bottom-right: ammo / gun / name+attachments -->
+    <div id="hud-right">
+      <div id="hud-ammo-row">
+        <span id="hud-bullets"></span>
+        <span id="hud-magtext"></span>
+      </div>
+      <img id="hud-gun" src="assets/images/fn59_placeholder.png" alt="FN 59">
+      <div id="hud-gun-name">FN 59</div>
+      <div id="hud-gun-details"></div>
+    </div>
+
+    <!-- Escape / pause menu -->
+    <div id="pause-menu" class="hidden">
+      <div class="pause-panel">
+        <h2>&mdash; Paused &mdash;</h2>
+        <div class="pause-cols">
+          <div class="pause-col">
+            <h3>Character Thoughts</h3>
+            <ul id="pause-thoughts"></ul>
+          </div>
+          <div class="pause-col">
+            <h3>Health</h3>
+            <div id="pause-health"></div>
+            <h3>Scenario</h3>
+            <p id="pause-scenario"></p>
+          </div>
+        </div>
+        <button id="pause-resume">Resume</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- ================= BASE / END SCREEN ================= -->
+  <div id="base-screen" class="screen hidden">
+    <div id="base-room">
+      <img class="base-portrait left" src="assets/portraits/wona_smug.png" alt="Wilonah">
+      <canvas id="base-map" width="480" height="360"></canvas>
+      <img class="base-portrait right" src="assets/portraits/happyMina.png" alt="Mina">
+    </div>
+    <div id="base-caption">
+      <p>The main base of operations. A map of the frozen wastes takes shape at the center of the table.</p>
+      <p class="base-end">&mdash; End of vertical slice &mdash;</p>
+      <button id="base-replay">Replay</button>
+    </div>
+  </div>
+
+  <!-- fade overlay used for all scene transitions -->
+  <div id="fade-overlay"></div>
+
+  <!-- ================= DEV PANEL (F11) ================= -->
+  <div id="devpanel" class="hidden">
+    <div id="devpanel-header">
+      <span>DEV TOOLS</span>
+      <div id="devpanel-tabs">
+        <button data-tab="weapon" class="active">Weapon Editor</button>
+        <button data-tab="assets">Asset Viewer</button>
+        <button data-tab="dialogue">Dialogue Viewer</button>
+      </div>
+      <button id="devpanel-close">&times;</button>
+    </div>
+    <div id="devtab-weapon" class="devtab"></div>
+    <div id="devtab-assets" class="devtab hidden"></div>
+    <div id="devtab-dialogue" class="devtab hidden"></div>
+  </div>
+
+</div>
+
+<script src="scripts/config.js"></script>
+<script src="scripts/assets.js"></script>
+<script src="scripts/audio.js"></script>
+<script src="scripts/sceneManager.js"></script>
+<script src="scripts/spriteart.js"></script>
+<script src="scripts/title.js"></script>
+<script src="scripts/dialogue.js"></script>
+<script src="scripts/dialogueData.js"></script>
+<script src="scripts/hud.js"></script>
+<script src="scripts/world.js"></script>
+<script src="scripts/devtools.js"></script>
+<script src="scripts/main.js"></script>
+</body>
+</html>

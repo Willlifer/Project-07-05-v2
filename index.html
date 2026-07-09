@@ -1,0 +1,165 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Crescendo of Elements — Vertical Slice</title>
+<link rel="stylesheet" href="style.css">
+<!-- Three.js is the only external dependency (CDN, classic build so it works from file://) -->
+<script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
+</head>
+<body>
+<div id="app">
+
+  <!-- ================= TITLE SCREEN ================= -->
+  <div id="title-screen" class="screen hidden">
+    <div class="title-bg"></div>
+    <canvas id="sand-canvas"></canvas>
+    <div id="title-word-wrap">
+      <div id="title-word-clip"><span id="title-word">Crescendo of Elements</span></div>
+      <div id="pen-dot"></div>
+    </div>
+    <div id="title-hint">click anywhere</div>
+  </div>
+
+  <!-- ================= DIALOGUE SCREEN ================= -->
+  <div id="dialogue-screen" class="screen hidden">
+    <div id="dlg-bg"></div>
+    <div id="dlg-sprites"></div>
+    <div id="dlg-choices" class="hidden"></div>
+    <div id="dlg-freetext" class="hidden">
+      <input id="dlg-freetext-input" type="text" maxlength="200"
+             placeholder="What do you do?" autocomplete="off">
+      <button id="dlg-freetext-send">Act</button>
+    </div>
+    <div id="dlg-box">
+      <div id="dlg-name"></div>
+      <div id="dlg-text"></div>
+      <div id="dlg-adv">&#9660;</div>
+    </div>
+  </div>
+
+  <!-- ================= COMBAT SCREEN ================= -->
+  <div id="combat-screen" class="screen hidden">
+    <canvas id="combat-canvas"></canvas>
+
+    <!-- top-right: minimap + objective -->
+    <div id="combat-topright">
+      <canvas id="minimap" width="150" height="150"></canvas>
+      <div id="objective">Defeat all bandits</div>
+    </div>
+
+    <!-- side commentary / conversation feed -->
+    <div id="side-feed">
+      <div id="side-feed-log"></div>
+      <div id="side-feed-input-row">
+        <input id="side-feed-input" type="text" maxlength="160"
+               placeholder="say / do something..." autocomplete="off">
+        <button id="side-feed-send">&#9658;</button>
+      </div>
+    </div>
+
+    <!-- bottom-left: acting unit -->
+    <div id="panel-acting" class="unit-panel">
+      <img class="up-portrait" src="" alt="">
+      <div class="up-info">
+        <div class="up-name"></div>
+        <div class="up-class"></div>
+        <div class="up-hp"></div>
+        <div class="up-thoughts"></div>
+      </div>
+    </div>
+
+    <!-- bottom-right: hovered/selected unit -->
+    <div id="panel-hover" class="unit-panel hidden">
+      <img class="up-portrait" src="" alt="">
+      <div class="up-info">
+        <div class="up-name"></div>
+        <div class="up-class"></div>
+        <div class="up-hp"></div>
+        <div class="up-thoughts"></div>
+      </div>
+    </div>
+
+    <!-- action menu -->
+    <div id="action-menu" class="hidden"></div>
+
+    <!-- accuracy tooltip near cursor -->
+    <div id="acc-tooltip" class="hidden"></div>
+
+    <!-- combat resolution cut-in -->
+    <div id="cutin" class="hidden">
+      <canvas id="cutin-bg"></canvas>
+      <div id="cutin-stage">
+        <div id="cutin-left" class="cutin-unit"></div>
+        <div id="cutin-right" class="cutin-unit"></div>
+      </div>
+      <div id="cutin-text"></div>
+    </div>
+
+    <!-- Escape: scenario detail overlay -->
+    <div id="scenario-overlay" class="hidden">
+      <div class="scenario-panel">
+        <h2>&mdash; Scenario &mdash;</h2>
+        <p id="scenario-objective"></p>
+        <div class="scenario-cols">
+          <div><h3>Allies</h3><ul id="scenario-allies"></ul></div>
+          <div><h3>Enemies</h3><ul id="scenario-enemies"></ul></div>
+        </div>
+        <h3>Wilonah's Thoughts</h3>
+        <p id="scenario-thoughts"></p>
+        <button id="scenario-close">Close (Esc)</button>
+      </div>
+    </div>
+
+    <div id="combat-hint">Click unit to select &middot; click hex to move &middot; C character sheet &middot; Esc scenario</div>
+  </div>
+
+  <!-- ================= CHARACTER SCREEN ================= -->
+  <div id="char-screen" class="hidden">
+    <div id="char-panel">
+      <div id="char-tabs"></div>
+      <div id="char-body"></div>
+      <div id="char-hint">Q / E to cycle tabs &middot; C or Esc to close</div>
+    </div>
+  </div>
+
+  <!-- fade overlay used for all scene transitions -->
+  <div id="fade-overlay"></div>
+
+  <!-- ================= DEV PANEL (F1) ================= -->
+  <div id="devpanel" class="hidden">
+    <div id="devpanel-header">
+      <span>DEV TOOLS</span>
+      <div id="devpanel-tabs">
+        <button data-tab="assets" class="active">Asset Viewer</button>
+        <button data-tab="dialogue">Dialogue Viewer</button>
+        <button data-tab="settings">Settings</button>
+      </div>
+      <button id="devpanel-close">&times;</button>
+    </div>
+    <div id="devtab-assets" class="devtab"></div>
+    <div id="devtab-dialogue" class="devtab hidden"></div>
+    <div id="devtab-settings" class="devtab hidden"></div>
+  </div>
+
+</div>
+
+<script src="scripts/config.js"></script>
+<script src="scripts/assets.js"></script>
+<script src="scripts/audio.js"></script>
+<script src="scripts/sceneManager.js"></script>
+<script src="scripts/claude.js"></script>
+<script src="scripts/title.js"></script>
+<script src="scripts/dialogueData.js"></script>
+<script src="scripts/dialogue.js"></script>
+<script src="scripts/hex.js"></script>
+<script src="scripts/units.js"></script>
+<script src="scripts/ai.js"></script>
+<script src="scripts/combatUI.js"></script>
+<script src="scripts/combat.js"></script>
+<script src="scripts/characterScreen.js"></script>
+<script src="scripts/devtools.js"></script>
+<script src="scripts/main.js"></script>
+</body>
+</html>
